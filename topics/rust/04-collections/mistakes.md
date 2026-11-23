@@ -110,3 +110,28 @@ flowchart TD
     style C fill:#f8d7da,stroke:#dc3545
     style E fill:#d4edda,stroke:#28a745
 ```
+
+### 2026-11-23 - Mixed up a move with declaration scope (anagram-groups, ex 2 warm-up)
+- **What I wrote:** "because if we declare the boxes after the for loop the word after loop can no t be used anymore"
+- **Why it's wrong:** The fact about `word` is true (it moves into `boxes` and lives only inside the loop), but it does not explain the order. `boxes` must exist before the loop because the loop uses it, and it must live in a scope that covers both the loop and the `into_values` line after it.
+- **The rule:** A value must be declared before its first use, in a scope that covers every place it is used. Moves are a separate rule.
+- **Status:** 🔴 fresh
+
+### 2026-11-23 - A moved value is "empty" (anagram-groups, ex 2)
+- **What I wrote:** "it casuse the error if i print the words after let groups because after use the words will be empty"
+- **Why it's wrong:** `group_anagrams(words)` takes ownership. `words` in `main` is not empty, it is invalid: the name owns nothing, so any use is E0382 at compile time. An empty `Vec` would still print `[]`.
+- **The rule:** Moved = the name is gone (compile-time check). Empty = the value exists with 0 items (runtime state).
+- **Status:** 🔴 fresh
+- **See also:** [[../02-ownership/ownership]]
+
+### 2026-11-23 - Borrowed the input and copied every word (anagram-groups, ex 2)
+- **What I wrote:** `fn group_anagrams(words: &mut Vec<String>)` with `.push(word.to_string())`, called as `group_anagrams(&mut words)`
+- **Why it's wrong:** `&mut` gives write access the function never uses. And because `word` is now a borrow, `.to_string()` makes a new `String` for each word - the same cost as `.clone()`, which the brief warns against. The borrow kept `words` usable but moved the copy cost inside the function.
+- **The rule:** Ask for the smallest access you need (`&` before `&mut`; `&[T]` not `&Vec<T>`). If the output must own the items, take the input by value and move them.
+- **Status:** 🔴 fresh
+
+### 2026-11-23 - Counted groups instead of loop rounds (anagram-groups, ex 2)
+- **What I wrote:** Predicted 3 `letters:` lines for 6 input words
+- **Why it's wrong:** The `println!` is inside `for word in words`, which runs once per word (6), not once per group (3).
+- **The rule:** A line inside a loop runs once per item the loop goes over. Find what the loop iterates, then count.
+- **Status:** 🔴 fresh

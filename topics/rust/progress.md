@@ -22,12 +22,12 @@ tags: [rust, progress, log]
 | Streak (current) | 1 day |
 | Streak (best) | 4 days |
 | Total minutes | ~75 formally tracked + sessions with duration not recorded |
-| Total sessions | 44 (formally tracked) |
-| Exercises completed | 22 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 1 / 7 Ch 4 exercises) |
+| Total sessions | 45 (formally tracked) |
+| Exercises completed | 23 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 2 / 7 Ch 4 exercises) |
 | Projects shipped | 5 (fizzbuzz, temp-converter, guessing-game, hand-written split/dedup, enum-driven state machine) |
 | Current phase | Phase 3 — Types & data |
 | Current week | Week 5 |
-| Last session | 2026-11-18 - Anagram groups, part 1 |
+| Last session | 2026-11-23 - Anagram groups, parts 2 and 3 |
 | Days since last session | 0 |
 
 ## Template
@@ -512,6 +512,16 @@ Keep it terse. The journal is for prose; this is for facts.
 - Mood: -
 - Tomorrow's first move: Part 2 of anagram groups. Below `main`, write `fn group_anagrams(words: Vec<String>) -> Vec<Vec<String>> { }`, move the `boxes` line, the `for` loop, and the `into_values` line into it, and end the body with `group` (no `;`). Call it from `main` with `let groups = group_anagrams(words);` and print `groups`. Then part 3: full example from the brief, empty `Vec`, single word, Clippy finding, `cargo fmt`.
 - Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked. Duration unknown; no additional minutes or streak day inferred. Explanations this session used the Feynman style and Simplified Technical English at Liam's request; hints given as a full list did not work, one small step per message did.
+
+### 2026-11-23 - Anagram groups, parts 2 and 3
+- Duration: not recorded
+- Phase / chapter: Phase 3 / Week 5 / Ch 4 / functions over owned collections, moves, edge cases
+- What I did: Review warm-up first (streak rule: Thu-Sat missed): why `boxes` is declared before the loop. Moved the grouping logic into `fn group_anagrams(words: Vec<String>) -> Vec<Vec<String>>` with `group` as the tail; saw E0308 for the empty body and the `dead_code` warning before calling it. Predicted E0382 for using `words` after the call; tried a `&mut Vec<String>` + `to_string()` version and went back to the owned version. Ran the brief's 6-word example (matches) and an empty `Vec` (`[]`). Clippy `or_default()` fix and `cargo fmt` applied by tool at Liam's request. Four mistakes logged in `topics/rust/04-collections/mistakes.md`.
+- Exercises: Ch 4 #2 anagram groups completed (23 total). Ch 4 stands at 2 / 7.
+- Code: `code/04-collections/anagram-groups/` - `cargo run`, strict Clippy and `cargo fmt --check` pass. Single-word test skipped. `main` now holds only the 6-word example.
+- Mood: -
+- Tomorrow's first move: Recall the difference between a moved `Vec` and an empty `Vec`, then scaffold Ch 4 exercise 3 (`/new-exercise 04 frequency-top-n`).
+- Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked (Ch 4 is 2 / 7, Ch 5 not started). Streak stays at 1 after the missed days.
 
 ## Weekly review
 

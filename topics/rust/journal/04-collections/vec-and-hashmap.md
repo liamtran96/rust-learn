@@ -76,3 +76,41 @@ Return to [[../../journal|Journal index]].
   - **See also:** `topics/rust/04-collections/vec.md`
 **Question to answer later:** Should `median_mode` return `Option<(f64, i32)>` for empty input once Chapter 5 covers `Option`? Should ties pick the smallest value instead of depending on HashMap order?
 **Next:** Chapter 4 exercise 2, anagram groups, from `topics/rust/exercises/ch04-collections.md`.
+
+### 2026-11-23 — Anagram groups, parts 2 and 3 (function, ownership of the input, edge cases)
+**Working on:** Ch 4 #2 anagram groups - `code/04-collections/anagram-groups/`
+**What clicked:** Moving the grouping logic into `fn group_anagrams(words: Vec<String>) -> Vec<Vec<String>>` with `group` as the tail (no `;`); an empty body gives E0308 "expected `Vec<Vec<String>>`, found `()`". Passing `words` by value moves it, so using it after the call is E0382. Taking ownership lets `push(word)` move each `String` into its group with no copy. Predicted the 6-word result correctly (3 groups, `eat`/`tea`/`ate` together) and the empty input (`[]`, loop runs 0 times).
+**What didn't:** Said a moved `Vec` becomes "empty" (it becomes invalid). Tried `&mut Vec<String>` + `word.to_string()` to keep `words` usable - it works but copies every word. Predicted 3 `letters:` lines for 6 words (counted groups, not loop rounds). Replaced the 6-word test instead of adding the empty test. Clippy `or_default()` fix and `cargo fmt` were applied with `cargo clippy --fix` / `cargo fmt` at Liam's request, not typed by hand.
+**Questions asked this session:**
+- **Q:** "what's next"
+  - **Technical answer:** The last progress log named part 2 of anagram groups: move the `boxes` line, the loop, and `into_values` into a function. The session started with a review warm-up because two non-Sunday days were missed (streak rule).
+  - **Plain-English analogy / example:** Like opening your notebook to the bookmark you left yesterday instead of starting a new chapter.
+  - **See also:** `WORKFLOW.md`, `topics/rust/progress.md`
+- **Q:** "what do u mean? I dont understand that" (about "which group has 3 words" and "how many `letters:` lines")
+  - **Technical answer:** Question 2 asked for the names of the words in the biggest group. Sorting each word's letters gives its key (`eat` -> `aet`); words with the same key go in one group. Question 3 is about the loop: `for word in words` runs once per item in `words`, so a `println!` inside the loop prints once per word, no matter how many groups there are.
+  - **Plain-English analogy / example:**
+    ```rust
+    let words = vec!["eat", "tea", "tan", "ate", "nat", "bat"];
+    for w in &words {
+        println!("{w}"); // prints 6 times: one per word
+    }
+    ```
+  - **See also:** `topics/rust/04-collections/hashmap.md`
+- **Q:** "for what" (why keep the 6-word test in `main` next to the empty test)
+  - **Technical answer:** An unused variable is a warning, and `cargo clippy -- -D warnings` turns every warning into an error. Also, each later change (like `or_default()`) must be re-checked against all cases. Keeping every case in `main` means one `cargo run` checks them all. In Ch 7, `#[test]` functions do this job properly.
+  - **Plain-English analogy / example:** A checklist you re-run after every repair - if you tear off a line, you can no longer tell whether the repair broke that part.
+  - **See also:** `topics/rust/07-testing/unit-tests.md`
+- **Q:** "i dont care please check that my code is correct or not"
+  - **Technical answer:** `group_anagrams` was correct: the 6-word input gave `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]` (matches the brief, order may vary) and the empty input gave `[]`. Remaining items were only tidy-up: the unused `words` warning, the Clippy `or_insert(Vec::new())` -> `or_default()` finding, and `cargo fmt`.
+  - **Plain-English analogy / example:**
+    ```rust
+    // Clippy's preferred form: or_default() builds an empty Vec for a new key
+    boxes.entry(letters).or_default().push(word);
+    ```
+  - **See also:** `topics/rust/04-collections/hashmap.md`
+- **Q:** "run it for me and check the wrap it up"
+  - **Technical answer:** `cargo clippy --fix` applied the `or_default()` change, `cargo fmt` cleaned the layout, and strict Clippy, `cargo fmt --check` and `cargo run` all passed. `or_default()` works because `Vec<String>` implements the `Default` trait (a trait = a shared ability a type promises), and its default is an empty `Vec`.
+  - **Plain-English analogy / example:** `Vec::<String>::default()` and `Vec::new()` give the same empty box; `or_default()` just asks the type for its standard empty value.
+  - **See also:** `topics/rust/cheatsheets/cargo-commands.md`
+**Question to answer later:** What does `&[String]` as the parameter look like, and why does `push(word)` then need a copy (try it and read the E0308)? How would `Vec<Vec<&str>>` with lifetimes avoid the copy (Ch 8)?
+**Next:** Chapter 4 exercise 3, frequency top-N, from `topics/rust/exercises/ch04-collections.md`.

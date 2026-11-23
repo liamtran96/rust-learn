@@ -5,8 +5,15 @@ fn main() {
         String::from("eat"),
         String::from("tea"),
         String::from("tan"),
+        String::from("ate"),
+        String::from("nat"),
+        String::from("bat"),
     ];
-    println!("words: {:?}", words);
+    let groups = group_anagrams(words);
+    println!("groups: {:?}", groups);
+}
+
+fn group_anagrams(words: Vec<String>) -> Vec<Vec<String>> {
     let mut boxes: HashMap<Vec<char>, Vec<String>> = HashMap::new();
     println!("boxes: {:?}", boxes);
 
@@ -15,8 +22,8 @@ fn main() {
         println!("letters: {:?}", letters);
 
         letters.sort();
-        boxes.entry(letters).or_insert(Vec::new()).push(word);
+        boxes.entry(letters).or_default().push(word);
     }
     let group: Vec<Vec<String>> = boxes.into_values().collect();
-    println!("{:?}", group);
+    group
 }

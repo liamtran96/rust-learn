@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
+`AGENTS.md` (imported above) holds the newest repository instructions. Where it and this file differ, follow `AGENTS.md`.
+
 ## What this repo is
 
 A personal Rust learning workspace, not a product codebase. Two halves:

@@ -114,3 +114,61 @@ Return to [[../../journal|Journal index]].
   - **See also:** `topics/rust/cheatsheets/cargo-commands.md`
 **Question to answer later:** What does `&[String]` as the parameter look like, and why does `push(word)` then need a copy (try it and read the E0308)? How would `Vec<Vec<&str>>` with lifetimes avoid the copy (Ch 8)?
 **Next:** Chapter 4 exercise 3, frequency top-N, from `topics/rust/exercises/ch04-collections.md`.
+
+### 2026-11-27 — Frequency top-N (HashMap counter → sorted Vec)
+**Working on:** Ch 4 #3 frequency top-N, `code/04-collections/frequency-top-n/` — `fn top_n(text: &str, n: usize) -> Vec<(&str, usize)>`
+**What clicked:** `split_whitespace()` gives a lazy iterator, not a list; `*map.entry(word).or_insert(0) += 1` as a counter; `into_iter().collect()` turns a `HashMap` into a `Vec` of `(key, value)` pairs; fixing E0382 by changing line order instead of `.clone()`; `sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)))` = count big-first, then A–Z for ties; `truncate(n)` on its own line; edge cases (empty text, `n = 0`, `n` too big) need no special code.
+**What didn't:** New syntax described only in words: `for <new> in <existing>` order, `Vec<(A, B)>` vs `Vec<A, B>`, closure `|a, b|` inputs being whole pairs, and chaining after `sort_by` (returns `()`). Each one worked at once after a labelled example with other data. Moved vs empty `Vec` was still unclear (repeat from 2026-11-23). Review warm-up was skipped at Liam's request.
+**Questions asked this session:**
+- **Q:** "what's next"
+  - **Technical answer:** `progress.md` put Liam at Phase 3 / Week 5 with Ch 4 at 2 / 7, and the last "Tomorrow's first move" named Ch 4 #3 frequency top-N. The crate was scaffolded with `/new-exercise 04 frequency-top-n`, which also added the `bacon frequency-top-n` jobs.
+  - **Plain-English analogy / example:** The progress log is the bookmark; `/next` reads the bookmark so you do not have to search the study plan.
+  - **See also:** `topics/rust/exercises/ch04-collections.md`, `WORKFLOW.md`
+- **Q:** "what the fuck are u asking me" (the review step: "open the file but do not look at the body")
+  - **Technical answer:** The instruction contradicted itself. The real step was: close `anagram-groups/src/main.rs`, write `group_anagrams` from memory, then compare. The streak rule asks for one redo of a solved exercise after two or more missed non-Sunday days. Liam chose to skip it.
+  - **Plain-English analogy / example:** Like a quiz: cover the answer, write yours, then uncover and compare.
+  - **See also:** `topics/rust/progress.md` → "Streak rules"
+- **Q:** "when where and why we use this *"
+  - **Technical answer:** `*` is the dereference operator: it goes from a reference (`&T` or `&mut T`, an address of a value) to the value itself. Use it to change a value through `&mut` (`*r += 1`), to copy a `Copy` value out of a `&` (`let x: i32 = *r;`), or to compare/do math when types do not match. Method calls (`r.len()`) and `println!` dereference automatically. `entry(..).or_insert(0)` returns `&mut usize`, so `+= 1` needs `*` in front.
+  - **Plain-English analogy / example:**
+    ```rust
+    let mut n = 5;
+    let r = &mut n;  // r = the address of n
+    *r += 1;         // go to the address, change the number there
+    println!("{n}"); // 6
+    ```
+  - **See also:** `topics/rust/04-collections/hashmap.md`, `topics/rust/cheatsheets/ownership-rules.md`
+- **Q:** "i dont familiar with the syctax" (closure + tuple field + `cmp` in `sort_by`)
+  - **Technical answer:** A tuple groups values; `.0`, `.1` get each part by position. A closure `|a, b| expr` is a small unnamed function: `a`, `b` are inputs, `expr` is the return value. `sort_by` calls it with two items and uses the returned `Ordering` (Less / Equal / Greater). `x.cmp(&y)` gives small-first; swap to `y.cmp(&x)` for big-first. Comparing whole tuples compares the first field first, so `b.cmp(a)` sorted by word, not count.
+  - **Plain-English analogy / example:**
+    ```rust
+    let mut people = vec![("Ann", 30), ("Bob", 50), ("Cid", 20)];
+    people.sort_by(|a, b| b.1.cmp(&a.1)); // age, oldest first
+    // [("Bob", 50), ("Ann", 30), ("Cid", 20)]
+    ```
+  - **See also:** `topics/rust/04-collections/vec.md`, `topics/rust/cheatsheets/iterator-methods.md`
+- **Q:** "please rember that iam not familiar with the syntax of rust" (method-call syntax; `sort_by(...).truncate(&n)`)
+  - **Technical answer:** `name.method(input);` calls a method on `name`. Methods that change a `Vec` in place (`sort_by`, `push`, `truncate`) return `()` (the unit type, "nothing"), so you cannot chain another `Vec` method after them; start a new line on the variable. `truncate` takes a plain `usize`, no `&`. Saved as a teaching rule in `.agents/memory/syntax-help.md` and `AGENTS.md`.
+  - **Plain-English analogy / example:**
+    ```rust
+    let mut scores = vec![90, 70, 50, 30];
+    scores.sort_by(|a, b| b.cmp(a)); // line 1: sort
+    scores.truncate(2);              // line 2: keep 2 → [90, 70]
+    ```
+  - **See also:** `topics/rust/04-collections/vec.md`
+- **Q:** "not claude.md the newest is agent.md please research ab it"
+  - **Technical answer:** `AGENTS.md` is the newer instruction file (it already had a "decode new syntax line by line" rule), but Claude Code loads only `CLAUDE.md` by itself. The fix: `CLAUDE.md` now imports it with the line `@AGENTS.md`, and says `AGENTS.md` wins where they differ. Repo memory notes live in `.agents/memory/`.
+  - **Plain-English analogy / example:** Two copies of a rule book drifted apart; now one book points to the other, so only one needs updates.
+  - **See also:** `AGENTS.md`, `CLAUDE.md`
+- **Q:** "do it for me" / "note to the memory that after i type all the thing is correct help me clean up"
+  - **Technical answer:** Once the code gives the correct output, the agent deletes debug prints, runs `cargo fmt`, applies `cargo clippy -- -D warnings` fixes, and explains them. Clippy found `needless_borrow` on `a.0.cmp(&b.0)`: `a.0` is already a `&str` (a reference), so `&b.0` is a reference to a reference; `b.0` is enough. The count keeps `&a.1` because a `usize` is not a reference and `cmp` wants one. Saved in `.agents/memory/cleanup-after-correct.md`.
+  - **Plain-English analogy / example:**
+    ```rust
+    let a: &str = "bird";
+    let b: &str = "cat";
+    a.cmp(b);   // fine: both already references
+    // a.cmp(&b) also compiles, but Clippy calls the & needless
+    ```
+  - **See also:** `topics/rust/cheatsheets/cargo-commands.md`
+**Question to answer later:** Bonus from the spec: rewrite `top_n` with only iterator chains (no `for` loop). Should `"The"` and `"the"` count as one word (`to_lowercase()` and the ownership cost it brings)?
+**Next:** Ch 4 #4 Pig Latin (non-ASCII input) from `topics/rust/exercises/ch04-collections.md`.

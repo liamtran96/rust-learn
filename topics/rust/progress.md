@@ -23,11 +23,11 @@ tags: [rust, progress, log]
 | Streak (best) | 4 days |
 | Total minutes | ~75 formally tracked + sessions with duration not recorded |
 | Total sessions | 45 (formally tracked) |
-| Exercises completed | 23 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 2 / 7 Ch 4 exercises) |
+| Exercises completed | 24 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 3 / 7 Ch 4 exercises) |
 | Projects shipped | 5 (fizzbuzz, temp-converter, guessing-game, hand-written split/dedup, enum-driven state machine) |
 | Current phase | Phase 3 — Types & data |
 | Current week | Week 5 |
-| Last session | 2026-11-23 - Anagram groups, parts 2 and 3 |
+| Last session | 2026-11-27 - Frequency top-N |
 | Days since last session | 0 |
 
 ## Template
@@ -522,6 +522,16 @@ Keep it terse. The journal is for prose; this is for facts.
 - Mood: -
 - Tomorrow's first move: Recall the difference between a moved `Vec` and an empty `Vec`, then scaffold Ch 4 exercise 3 (`/new-exercise 04 frequency-top-n`).
 - Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked (Ch 4 is 2 / 7, Ch 5 not started). Streak stays at 1 after the missed days.
+
+### 2026-11-27 - Frequency top-N
+- Duration: not recorded
+- Phase / chapter: Phase 3 / Week 5 / Ch 4 / HashMap counting, iterators, sorting with closures
+- What I did: Recall warm-up on moved vs empty `Vec` (still unclear); the review redo was skipped at Liam's request. Wrote `fn top_n(text: &str, n: usize) -> Vec<(&str, usize)>` step by step: `split_whitespace()`, `*count.entry(word).or_insert(0) += 1`, `into_iter().collect()`, `sort_by` with a count rule and an A-Z tie rule via `.then(...)`, `truncate(n)`. Fixed E0382 by moving a `println!` above the move, not with `.clone()`. Tested empty text, `n = 0` and `n = 10`. Cleanup (debug prints, `cargo fmt`, Clippy `needless_borrow`) done by the agent at Liam's request. Eight mistakes logged in `topics/rust/04-collections/mistakes.md`.
+- Exercises: Ch 4 #3 frequency top-N completed (24 total). Ch 4 stands at 3 / 7.
+- Code: `code/04-collections/frequency-top-n/` - `cargo run` prints `[("the", 3), ("and", 2)]`; strict Clippy and `cargo fmt --check` pass.
+- Mood: -
+- Tomorrow's first move: Say in one sentence why an empty `Vec` can still be used and a moved one cannot. Then scaffold Ch 4 exercise 4 (`/new-exercise 04 pig-latin`).
+- Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked. Streak stays at 1 after missing 2026-11-24 to 2026-11-26. Agent rules added this session: `CLAUDE.md` imports `AGENTS.md`; syntax-shape examples and cleanup-after-correct notes in `.agents/memory/`.
 
 ## Weekly review
 

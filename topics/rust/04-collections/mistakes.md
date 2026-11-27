@@ -135,3 +135,51 @@ flowchart TD
 - **Why it's wrong:** The `println!` is inside `for word in words`, which runs once per word (6), not once per group (3).
 - **The rule:** A line inside a loop runs once per item the loop goes over. Find what the loop iterates, then count.
 - **Status:** 🔴 fresh
+
+### 2026-11-27 - A moved value is "empty", again (frequency-top-n warm-up)
+- **What I wrote:** "i think we can not use it, and for the second part i dont know why" (about an empty `Vec`)
+- **Why it's wrong:** An empty `Vec` is a valid value with 0 items: `.len()`, `.push()`, printing all work. Only a *moved* name is unusable. Second time this mix-up appeared (see 2026-11-23).
+- **The rule:** Moved = ownership question, checked by the compiler. Empty = value question, checked at runtime.
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - Tuple type without its parentheses (frequency-top-n, ex 3)
+- **What I wrote:** `fn top_n(text: &str, n: usize) -> Vec<&str, usize>`
+- **Why it's wrong:** Inside `< >`, a comma separates *type parameters*. `Vec<&str, usize>` asks for a `Vec` with two parameters; the second is the unstable allocator, hence the `Allocator` / nightly error. A pair type needs its own `( )`.
+- **The rule:** A `Vec` of pairs is `Vec<(A, B)>`. Commas inside `< >` mean "another type parameter".
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - Treated an iterator like a list (frequency-top-n, ex 3)
+- **What I wrote:** `println!("{:?}", split);` to see the words, `for word in text {` on a `&str`, and `let group: Vec<(&str, usize)> = count.into_iter();` without `.collect()`
+- **Why it's wrong:** `split_whitespace()` and `into_iter()` return lazy iterators: they hand out items only when asked. Printing one shows its inner state, and assigning one to a `Vec` is E0308. A `&str` is not an iterator at all: you choose words / chars / bytes first.
+- **The rule:** An iterator is not a collection. Ask it for items with `for` or `.collect()`.
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - `for` names swapped and used before creation (frequency-top-n, ex 3)
+- **What I wrote:** `for text in word { println!("{:?}", word) }` placed above `let split = text.split_whitespace();`
+- **Why it's wrong:** The name after `in` must already exist; the name before `in` is new, made by the loop for each item. And Rust reads a body top to bottom, so `split` must exist before the loop (E0425).
+- **The rule:** `for <new name> in <existing thing> { }`, and declare before use.
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - Copied the anagram map type (frequency-top-n, ex 3)
+- **What I wrote:** `let mut count: HashMap<Vec<char>, Vec<String>> = HashMap::new();` and `count.entry(word).or_default().push(word.to_string());`
+- **Why it's wrong:** A map's key and value types follow the job. Anagram groups: sorted letters → list of words. Word count: word → number. Same copy-without-adapting pattern as 2026-11-18.
+- **The rule:** Before writing a `HashMap` type, say aloud: "I look up ___ and keep ___ for it."
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - Fixed a type error by changing the wrong side (frequency-top-n, ex 3)
+- **What I wrote:** `let group: Vec<Vec<(&str, usize)>> = count.into_values().collect();` after E0277 said the items were `usize`
+- **Why it's wrong:** The target type was correct; the *method* produced the wrong items (`into_values` = values only). Changing the type made a second error (E0308 on the return).
+- **The rule:** When types mismatch, find which side is wrong before editing. The function signature is usually the fixed side.
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - `.clone()` to silence E0382 (frequency-top-n, ex 3)
+- **What I wrote:** `count.clone().into_iter().collect()` and commented out `println!("count{:?}", count);`. Predicted that printing `count` after `into_iter()` would print the map.
+- **Why it's wrong:** `into_iter()` takes ownership of `count`, so a later use is E0382. The clone copied the whole map only to print it. Moving the `println!` above the `into_iter()` line fixed it with no copy.
+- **The rule:** Look before you give away: reorder uses before the move instead of cloning (pitfalls #4).
+- **Status:** 🔴 fresh
+
+### 2026-11-27 - Compared whole tuples and chained after `sort_by` (frequency-top-n, ex 3)
+- **What I wrote:** `group.sort_by(|a, b| b.cmp(a));`, then `|word, count| count.1.cmp(&word.1)`, then `group.sort_by(|a, b| b.1.cmp(&a.1)).truncate(&n);`
+- **Why it's wrong:** Tuples compare field by field from the left, so `b.cmp(a)` sorted by word (Z–A). Closure inputs are two whole pairs, so `word`/`count` names mislead. `sort_by` returns `()`, so `.truncate` on it is E0599, and `truncate` takes `usize`, not `&usize`.
+- **The rule:** Compare the field you mean (`.1`); name closure inputs for what they are; in-place `Vec` methods each get their own line.
+- **Status:** 🔴 fresh

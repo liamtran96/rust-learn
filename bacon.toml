@@ -312,3 +312,16 @@ workdir = "code/04-collections/frequency-top-n"
 watch = ["code/04-collections/frequency-top-n/src", "code/04-collections/frequency-top-n/Cargo.toml"]
 default_watch = false
 need_stdout = true
+
+[jobs.pig-latin]
+command = ["cargo", "check"]
+workdir = "code/04-collections/pig-latin"
+watch = ["code/04-collections/pig-latin/src", "code/04-collections/pig-latin/Cargo.toml"]
+default_watch = false
+
+[jobs.pig-latin-run]
+command = ["cargo", "run"]
+workdir = "code/04-collections/pig-latin"
+watch = ["code/04-collections/pig-latin/src", "code/04-collections/pig-latin/Cargo.toml"]
+default_watch = false
+need_stdout = true

@@ -299,3 +299,16 @@ workdir = "code/04-collections/anagram-groups"
 watch = ["code/04-collections/anagram-groups/src", "code/04-collections/anagram-groups/Cargo.toml"]
 default_watch = false
 need_stdout = true
+
+[jobs.frequency-top-n]
+command = ["cargo", "check"]
+workdir = "code/04-collections/frequency-top-n"
+watch = ["code/04-collections/frequency-top-n/src", "code/04-collections/frequency-top-n/Cargo.toml"]
+default_watch = false
+
+[jobs.frequency-top-n-run]
+command = ["cargo", "run"]
+workdir = "code/04-collections/frequency-top-n"
+watch = ["code/04-collections/frequency-top-n/src", "code/04-collections/frequency-top-n/Cargo.toml"]
+default_watch = false
+need_stdout = true

@@ -27,7 +27,7 @@ tags: [rust, progress, log]
 | Projects shipped | 5 (fizzbuzz, temp-converter, guessing-game, hand-written split/dedup, enum-driven state machine) |
 | Current phase | Phase 3 — Types & data |
 | Current week | Week 5 |
-| Last session | 2026-11-27 - Frequency top-N |
+| Last session | 2026-11-27 - Pig Latin started |
 | Days since last session | 0 |
 
 ## Template
@@ -532,6 +532,16 @@ Keep it terse. The journal is for prose; this is for facts.
 - Mood: -
 - Tomorrow's first move: Say in one sentence why an empty `Vec` can still be used and a moved one cannot. Then scaffold Ch 4 exercise 4 (`/new-exercise 04 pig-latin`).
 - Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked. Streak stays at 1 after missing 2026-11-24 to 2026-11-26. Agent rules added this session: `CLAUDE.md` imports `AGENTS.md`; syntax-shape examples and cleanup-after-correct notes in `.agents/memory/`.
+
+### 2026-11-27 - Pig Latin started
+- Duration: not recorded
+- Phase / chapter: Phase 3 / Week 5 / Ch 4 / strings, UTF-8, `chars()`, `Option<char>`
+- What I did: Scaffolded `code/04-collections/pig-latin/` and added the Rust Book Pig Latin rules to the Ch 4 spec. Wrote a stub `fn pig_latin(sentence: &str) -> String`, got the first letter with `chars().next()`, and matched on `Option<char>` with a vowel check via `"aeiou".contains(c)`. First attempt to build the result does not compile: E0369 (`&str + &str`) and E0277 (slicing a `&str` with an `Option<char>`). Learned why `&str` slicing uses byte positions and why `&s[1..]` panics on `Ñandú`; compared Rust UTF-8 with JavaScript UTF-16 code units against the official docs. Wrote `topics/rust/04-collections/strings-are-bytes.md` (Vietnamese article).
+- Exercises: Ch 4 #4 Pig Latin in progress (not counted). Ch 4 stays at 3 / 7.
+- Code: `code/04-collections/pig-latin/` - work in progress, does not compile yet.
+- Mood: -
+- Tomorrow's first move: In `code/04-collections/pig-latin/src/main.rs`: (1) fix the `+` error with `format!`; (2) fix the slice error with `c.len_utf8()`; (3) make the `match` the last expression of the function, with every arm giving a `String`; (4) handle upper-case vowels. Then test `"first"`, `"apple"`, `"Apple"`, `""` and `"Ñandú"`.
+- Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. Week 5 study-plan boxes remain unchecked.
 
 ## Weekly review
 

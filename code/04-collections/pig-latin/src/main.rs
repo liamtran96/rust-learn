@@ -1,22 +1,29 @@
 fn main() {
-    let sentence = "first"; 
-    let result = pig_latin(sentence);
-    println!("result:{}", result);
+    let sentence = "first apple";
+    let mut tray: Vec<String> = Vec::new();
+    for part in sentence.split_whitespace() {
+        let result = pig_latin(part);
+        tray.push(result)
+    }
+    let all: String = tray.join(" ");
+    println!("{:?}", all);
 }
 
 fn pig_latin(sentence: &str) -> String {
     let first: Option<char> = sentence.chars().next();
-    println!("first:{:?}", first);
     match first {
         Some(c) => {
-            if "aeiou".contains(c){
-                format!("{sentence}-hay");
-            }else {
-                let size = first.len_utf8();
-                format!("{sentence[size..]}-{first}ay");
+            // c -> "f"
+            if "aeiou".contains(c.to_ascii_lowercase()) {
+                let result = format!("{sentence}-hay");
+                result
+            } else {
+                let size = c.len_utf8();
+                let result = &sentence[size..];
+                let result = format!("{result}-{c}ay");
+                result
             }
         }
-         None => println!("empty text"),
+        None => String::new(),
     }
-    String::new()
 }

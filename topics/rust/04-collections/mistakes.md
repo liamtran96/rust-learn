@@ -183,3 +183,27 @@ flowchart TD
 - **Why it's wrong:** Tuples compare field by field from the left, so `b.cmp(a)` sorted by word (Z–A). Closure inputs are two whole pairs, so `word`/`count` names mislead. `sort_by` returns `()`, so `.truncate` on it is E0599, and `truncate` takes `usize`, not `&usize`.
 - **The rule:** Compare the field you mean (`.1`); name closure inputs for what they are; in-place `Vec` methods each get their own line.
 - **Status:** 🔴 fresh
+
+### 2026-11-30 - Used the wrong one of three names (pig-latin, ex 4)
+- **What I wrote:** `let size = first.len_utf8();` (E0599 on `Option<char>`), then `let size = sentence.len_utf8();` (E0599 on `&str`), `let result = &c[size..];` and `format!("{c}-hay")`
+- **Why it's wrong:** After the first error I swapped the names in every line, and did not ask what type each line needs. `first` is the box (`Option<char>`), `c` is the one letter (`char`), `sentence` is the full text (`&str`). `len_utf8()` exists only on a `char`; a slice works only on a `&str`.
+- **The rule:** Before a fix, write the type and the value of each name for one input. Then ask what the line needs: a number, one letter, or text.
+- **Status:** 🔴 fresh
+
+### 2026-11-30 - Printed the result and did not hand it back (pig-latin, ex 4)
+- **What I wrote:** Each branch ended with `println!("{:?}",result);` and the function ended with `String::new()`. When told "last line, no `;`", I removed the `;` from the `println!` lines.
+- **Why it's wrong:** `println!` shows a value and gives `()`. The `String` was in the variable `result` and was dropped at the end of the block. The caller got the empty `String` from the last line. A `match` followed by more code is only a step, so its arms must give `()` (E0308).
+- **The rule:** To hand back a value, the last line of the block is the value itself with no `;`. Each `if` branch and each `match` arm must give the same type.
+- **Status:** 🔴 fresh
+
+### 2026-11-30 - Lower-cased the full text to test one letter (pig-latin, ex 4)
+- **What I wrote:** `let lower_sentence = sentence.to_ascii_lowercase();` and then used `lower_sentence` for the first letter, the slice, and the output
+- **Why it's wrong:** The question was about one letter, but the change made a second full `String` and also changed the output (`Apple` gave `apple-hay`). The fix was `"aeiou".contains(c.to_ascii_lowercase())`.
+- **The rule:** Change a copy of only the data that the question needs. Do not change data that goes to the output.
+- **Status:** 🔴 fresh
+
+### 2026-11-30 - Expected a one-word function to know words (pig-latin, ex 4)
+- **What I wrote:** `pig_latin("first apple")` gave `irst apple-fay`, and I asked why the result was strange
+- **Why it's wrong:** A space is a character like any other. `chars().next()` gives the first character of the full text, and the slice keeps everything after it. The parameter name `sentence` hid the fact that the code handles one word.
+- **The rule:** A `&str` has no words until I cut it (`split_whitespace()`). Name a parameter for what the code handles.
+- **Status:** 🔴 fresh

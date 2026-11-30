@@ -70,3 +70,46 @@ Return to [[../../journal|Journal index]].
 **Official sources:** [Ownership and moves](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html), [String slices](https://doc.rust-lang.org/book/ch04-03-slices.html), [Shared references and Copy](https://doc.rust-lang.org/std/marker/trait.Copy.html), [println!](https://doc.rust-lang.org/std/macro.println.html).
 **Question to answer later:** Independently explain why `a` still owns the text after `let b: &str = &a;`.
 **Next:** Begin Chapter 4 exercise 1, median and mode; first recall the owner/view distinction, then clarify the median and mode requirements before scaffolding.
+
+### 2026-11-30 — Pig Latin: tail expressions, `char` vs `&str`, and UTF-8-safe slicing
+**Working on:** Ch 4 exercise 4, Pig Latin - `code/04-collections/pig-latin/`
+**What clicked:** `len_utf8()` belongs to one `char`, and the slice `[size..]` belongs to a `&str`. A `match` or `if` gives a value only when each arm ends with that value and no `;`. `c.to_ascii_lowercase()` answers the vowel question and keeps the capital letter in the output. `split_whitespace()` + `Vec<String>` + `push` + `join(" ")` changes a one-word function into a sentence tool.
+**What didn't:** Which of the three names (`sentence: &str`, `first: Option<char>`, `c: char`) to use on each line; it took three attempts. The difference between `println!` (show) and a tail expression (hand back); a full list of hints did not work, one small step per message did.
+**Questions asked this session:**
+- **Q:** "what is panic in rust"
+  - **Technical answer:** A panic is an emergency stop while the program runs. Rust prints the file, line, and cause, drops the values that are alive (this is named unwinding), and the program exits with an error code. A panic is for a bug that must never occur in correct code. `Option` (a value or nothing) and `Result` (a value or an error) are for conditions that can occur in normal use, such as empty input. `unwrap()` and `expect()` cause a panic on `None` or `Err`, so the house rule keeps them out of real code.
+  - **Plain-English analogy / example:** The red emergency button on a factory machine: the line stops and a lamp shows where the jam is.
+    ```rust
+    let numbers: Vec<i32> = vec![10, 20, 30];
+    println!("start");
+    let x = numbers[7]; // panic: index out of bounds, len is 3
+    println!("end: {x}"); // never runs
+    ```
+  - **See also:** `topics/rust/05-error-handling/result-option.md`, `topics/rust/pitfalls.md`
+- **Q:** "i dont understand that" (after the explanation of how a `match` hands back a `String`)
+  - **Technical answer:** A block hands back the value of its last expression when that expression has no `;`. This is named the tail expression. `println!` shows a value on the screen and gives `()` (the unit type, which means "nothing"), so a branch that ends with `println!` hands back nothing. Each branch of an `if`/`else` and each arm of a `match` must give the same type, and the `match` must be the last thing in the function for its value to go to the caller.
+  - **Plain-English analogy / example:** `println!` is a photo of the dish. The tail expression is the dish on the table.
+    ```rust
+    fn make_greeting() -> String {
+        let text = format!("hello");
+        println!("{text}"); // a step: show only
+        text                // no `;`: handed back to the caller
+    }
+    ```
+  - **See also:** `topics/rust/01-fundamentals/functions.md`, `topics/rust/pitfalls.md`
+- **Q:** "the result is apple-fay it werid why is that?" (input `"first apple"`, full output `irst apple-fay`)
+  - **Technical answer:** A space is a character like any other, so the function saw one text of 11 characters. It took the first `char` (`'f'`), sliced from byte 1 to the end (`"irst apple"`), and added `-fay` at the end of the full text. The function was correct for one word. The code that cuts a sentence into words was not there yet: `split_whitespace()` gives each word as a `&str` view (a borrowed part of the initial text), and `join(" ")` puts the results together.
+  - **Plain-English analogy / example:** A stamp machine handles one sheet. Give it a book and it puts one stamp on the cover.
+    ```rust
+    let line = "red green";
+    let mut tray: Vec<String> = Vec::new();
+    for part in line.split_whitespace() {
+        tray.push(part.to_uppercase());
+    }
+    println!("{}", tray.join(" ")); // RED GREEN
+    ```
+  - **See also:** `topics/rust/04-collections/strings.md`, `topics/rust/04-collections/strings-are-bytes.md`
+**Verification:** Debug prints removed and `cargo fmt` applied by the agent per the repository cleanup rule. `cargo fmt --check`, `cargo check`, `cargo test` (0 tests), and `cargo clippy -- -D warnings` passed. `cargo run` printed `"irst-fay apple-hay"`. Liam also ran `"first"`, `"apple"`, `"Apple"`, `""` and `"Ñandú"`; he reported an empty result for `""` and no panic for `"Ñandú"`.
+**Official sources:** [Unrecoverable errors with `panic!`](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html), [Rust Book ch. 8 summary (Pig Latin exercise)](https://doc.rust-lang.org/book/ch08-03-hash-maps.html#summary), [`char::len_utf8`](https://doc.rust-lang.org/std/primitive.char.html#method.len_utf8), [`char::to_ascii_lowercase`](https://doc.rust-lang.org/std/primitive.char.html#method.to_ascii_lowercase).
+**Question to answer later:** Why must a `match` in the middle of a function give `()`? Is the letter `y` a vowel or a consonant for this exercise? Optional refactor: move the loop from `main` into `fn pig_latin_sentence(sentence: &str) -> String` and rename the one-word parameter to `word`.
+**Next:** Ch 4 exercise 5, Employees by department (`HashMap<String, Vec<String>>`).

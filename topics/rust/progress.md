@@ -23,11 +23,11 @@ tags: [rust, progress, log]
 | Streak (best) | 4 days |
 | Total minutes | ~75 formally tracked + sessions with duration not recorded |
 | Total sessions | 45 (formally tracked) |
-| Exercises completed | 24 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 3 / 7 Ch 4 exercises) |
+| Exercises completed | 25 total (7 / 7 Ch 1 + 6 Ch 2 exercises + 8 / 8 Ch 3 exercises + 4 / 7 Ch 4 exercises) |
 | Projects shipped | 5 (fizzbuzz, temp-converter, guessing-game, hand-written split/dedup, enum-driven state machine) |
 | Current phase | Phase 3 — Types & data |
 | Current week | Week 5 |
-| Last session | 2026-11-27 - Pig Latin started |
+| Last session | 2026-11-30 - Pig Latin completed |
 | Days since last session | 0 |
 
 ## Template
@@ -542,6 +542,16 @@ Keep it terse. The journal is for prose; this is for facts.
 - Mood: -
 - Tomorrow's first move: In `code/04-collections/pig-latin/src/main.rs`: (1) fix the `+` error with `format!`; (2) fix the slice error with `c.len_utf8()`; (3) make the `match` the last expression of the function, with every arm giving a `String`; (4) handle upper-case vowels. Then test `"first"`, `"apple"`, `"Apple"`, `""` and `"Ñandú"`.
 - Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. Week 5 study-plan boxes remain unchecked.
+
+### 2026-11-30 - Pig Latin completed
+- Duration: not recorded
+- Phase / chapter: Phase 3 / Week 5 / Ch 4 / strings, `char` methods, tail expressions, `split_whitespace` + `join`
+- What I did: Fixed E0599 two times (`len_utf8()` on `Option<char>`, then on `&str`) by sorting out the three names `sentence`, `first` and `c`. Made each branch hand back a `String` as a tail expression and made the `match` the last expression of the function (E0308 two times). Handled upper-case vowels with `c.to_ascii_lowercase()` after a first version that lower-cased the full text. Saw `"first apple"` give `irst apple-fay`, then cut the sentence in `main` with `split_whitespace()`, collected into a `Vec<String>` and joined with `" "`. Asked what a panic is. Cleanup (debug prints, `cargo fmt`) done by the agent per the repository rule. Four mistakes logged in `topics/rust/04-collections/mistakes.md`; questions in `topics/rust/journal/04-collections/strings-and-views.md`.
+- Exercises: Ch 4 #4 Pig Latin completed (25 total). Ch 4 stands at 4 / 7.
+- Code: `code/04-collections/pig-latin/` - `cargo run` prints `"irst-fay apple-hay"`; fmt check, check, test (0 tests) and strict Clippy pass. Liam also ran `"first"`, `"apple"`, `"Apple"`, `""` and `"Ñandú"`.
+- Mood: -
+- Tomorrow's first move: Say in one sentence why a branch that ends with `println!` does not hand back a `String`. Then scaffold Ch 4 exercise 5 (`/new-exercise 04 employee-directory`).
+- Tracker note: Phase 3 / Week 5 and 5 shipped projects unchanged. All four Week 5 study-plan boxes remain unchecked (Ch 4 is 4 / 7, Ch 5 not started). Streak stays at 1 after the missed Saturday 2026-11-28. Optional refactor left open: move the loop into `fn pig_latin_sentence(sentence: &str) -> String` and rename the one-word parameter to `word`.
 
 ## Weekly review
 
